@@ -1,3 +1,8 @@
+name = "local-lab2"
+compatibility_date = "2026-12-01"
+
 [build]
-command = "curl -LsSf https://astral.sh/uv/install.sh | sh && uv sync --dev && .venv/bin/sphinx-build -b html docs/site/source docs/site/source/build/html"
-output_directory = "docs/_build/html"
+command = "curl -LsSf https://astral.sh/uv/install.sh | sh && export PATH=\"$HOME/.local/bin:$PATH\" && uv sync --dev && .venv/bin/sphinx-build -b html docs/site/source/source docs/site/source/build/html"
+
+[assets]
+directory = "docs/site/source/build/html"
