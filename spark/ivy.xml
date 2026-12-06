@@ -1,0 +1,8 @@
+<ivy-module version="2.0">
+    <info organisation="org.apache.spark" module="spark"/>
+    <dependencies>
+        <dependency conf="default->default" org="org.apache.spark" name="spark-sql-kafka-0-10_2.13" rev="4.3.0"/>
+        <!-- Source: https://mvnrepository.com/artifact/org.postgresql/postgresql -->
+        <dependency conf="default->default" org="org.postgresql" name="postgresql" rev="42.6.0"/>
+    </dependencies>
+</ivy-module>

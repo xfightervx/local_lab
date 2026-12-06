@@ -15,15 +15,13 @@ def get_conf()-> dict:
         "POSTGRES_PORT": os.getenv("POSTGRES_PORT", "5432"),
         "POSTGRES_DB": os.getenv("POSTGRES_DB","analytics"),
         "WAREHOUSE_DB": os.getenv("WAREHOUSE_DB", "warehouse"),
-        "POSTGRES_USER": os.getenv("POSTGRES_USER", "postgres"),
+        "POSTGRES_USER": os.getenv("POSTGRES_USER", "dev"),
         "POSTGRES_PASSWORD": os.getenv("POSTGRES_PASSWORD", "postgres"),
     }
 
 spark = (
     SparkSession.builder
     .appName("Batch tranformations")
-    .master("local[*]")
-    .config("spark.jars.packages","org.postgresql:postgresql:42.6.0")
     .getOrCreate()
 )
 conf = get_conf()

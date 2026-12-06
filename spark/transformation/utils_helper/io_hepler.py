@@ -6,7 +6,7 @@ def readFromDb(session : SparkSession, conf : dict) -> DataFrame:
         - session (SparkSession) : the intial spark session with the db driver to use to read from database
         - cong (dict) : the dictionary that contain the connection parametres
     """
-    url = f"jdbc:postgresql://{conf["POSTGRES_HOST"]}:{conf["POSTGRES_PORT"]}/{conf["POSTGRES_DB"]}"
+    url = f"jdbc:postgresql://{conf['POSTGRES_HOST']}:{conf['POSTGRES_PORT']}/{conf['POSTGRES_DB']}"
     connection_properties = {
         "user":conf["POSTGRES_USER"],
         "password":conf["POSTGRES_PASSWORD"],
@@ -27,7 +27,7 @@ def writeToDb(df : DataFrame, conf : dict):
         - df (DataFrame) : The cleaned dataframe we want to write to the database
         - conf (dict) : the dictionary that contain the connection parametres
     """
-    url = f"jdbc:postgresql://{conf["POSTGRES_HOST"]}:{conf["POSTGRES_PORT"]}/{conf["POSTGRES_DB"]}"
+    url = f"jdbc:postgresql://{conf['POSTGRES_HOST']}:{conf['POSTGRES_PORT']}/{conf['POSTGRES_DB']}"
     connection_properties = {
         "user":conf["POSTGRES_USER"],
         "password":conf["POSTGRES_PASSWORD"],

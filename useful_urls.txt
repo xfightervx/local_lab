@@ -1,0 +1,2 @@
+https://www.confluent.io/blog/kafka-listeners-explained/
+confluence blog that explains listeners reachability within/outside segregated networks highly recommended (but with kafka 4.* you don t need zookeeper any mreo which was a ghotcha to me so needed to learn about kraft properties you'll still find the zookeeper settings commented )

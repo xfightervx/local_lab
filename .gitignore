@@ -1,7 +1,17 @@
-.*
 goals.txt
 yellow_tripdata_*.parquet
-!.env-template
-!.cloudeflare
 docs/site/source/build/
 docs/site/source/source/api
+# Downloaded TLC data
+data/
+
+
+.env
+.venv
+**/__pycache__/**
+.vscode/
+
+CHECKLIST.md
+pg_data/
+
+# spark residual data
