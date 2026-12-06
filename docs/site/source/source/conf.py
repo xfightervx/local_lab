@@ -28,4 +28,4 @@ source_suffix = {
 }
 
 master_doc = "index"
-autoapi_ignore = ["/home/souhail/local_lab/.venv"]
+autoapi_ignore = ["*/.venv/*", "*/site-packages/*", "*/docs/*"]
