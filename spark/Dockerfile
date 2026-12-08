@@ -6,6 +6,7 @@ ENV HOME="/opt/spark/work-dir"
 ENV SPARK_MASTER_HOST="spark-master"
 RUN mkdir /opt/spark/events \
 && chown -R spark:spark /opt/spark/events \
+&& chown -R spark:spark /opt/spark/work-dir \
 && pip install -r /opt/spark/work-dir/requirements.txt 
 USER spark
 COPY ivy.xml /tmp/ivy.xml

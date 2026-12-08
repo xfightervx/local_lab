@@ -1,8 +1,10 @@
 from pyspark.sql import SparkSession
 from pyspark.sql.types import StringType, StructType,LongType, TimestampType, StructField, IntegerType, DoubleType
+import os
+
 
 _SAMPLING_LENGTH = 1000
-
+WORK_DIR = os.getenv("WORK_DIR", "/opt/spark/work-dir")
 def main():
     spark = SparkSession.builder.appName("Sampling_data").getOrCreate()
 
@@ -18,6 +20,7 @@ def main():
         StructField("PULocationID", LongType(), False),
         StructField("DOLocationID", LongType(), False),
         StructField("fare_amount", DoubleType(), False),
+        StructField("payment_type", LongType(),False),
         StructField("extra", DoubleType(), False),
         StructField("mta_tax", DoubleType(), False),
         StructField("tip_amount", DoubleType(), False),
@@ -28,16 +31,15 @@ def main():
         StructField("airport_fee", DoubleType(), False),
         StructField("cbd_congestion_fee", DoubleType(), False),
     ])
-
     df = spark.read.schema(schema).parquet(
-        "kafka/producer/sample_data/yellow_tripdata_2025-01.parquet"
+        f"{WORK_DIR}/sample_data/yellow_tripdata_2024-01.parquet"
     )
 
     total_rows = df.count()
     ratio = min(1.0, _SAMPLING_LENGTH / total_rows)
     df_sampled = df.sample(withReplacement=False, fraction=ratio)
     df_sampled.write.mode("overwrite").format("parquet").save(
-        "kafka/producer/sample_data/yellow_tripdata_2025-01-sample.parquet"
+        f"{WORK_DIR}/sample_data/yellow_tripdata_2024-01-sample.parquet"
     )\
 
 if __name__ == "__main__":

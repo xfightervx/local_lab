@@ -21,3 +21,19 @@ psql -v ON_ERROR_STOP=1 \
     GRANT ALL PRIVILEGES ON DATABASE :"warehouse_db" TO :"dev_user";
     GRANT ALL PRIVILEGES ON DATABASE :"analytics_db" TO :"dev_user";
 EOSQL
+
+psql -d "$ANALYTICS_DB"\
+    -v ON_ERROR_STOP=1\
+    -f /docker-entrypoint-initdb.d/init/00_schema.sql\
+    -U "$POSTGRES_USER"
+
+# Database-level GRANT ALL doesn't cover schemas/tables, so give dev_user
+# access to stg (existing tables + anything created later by POSTGRES_USER)
+psql -d "$ANALYTICS_DB" \
+    -v ON_ERROR_STOP=1 \
+    --username "$POSTGRES_USER" \
+    -v dev_user="$DEV_USER" <<-'EOSQL'
+    GRANT USAGE, CREATE ON SCHEMA stg TO :"dev_user";
+    GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA stg TO :"dev_user";
+    ALTER DEFAULT PRIVILEGES IN SCHEMA stg GRANT ALL PRIVILEGES ON TABLES TO :"dev_user";
+EOSQL

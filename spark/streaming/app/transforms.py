@@ -31,7 +31,7 @@ def apply_transforms(df: DataFrame)-> DataFrame:
           .withColumn("fare_usd", F.abs(F.col("fare_usd")))
           .withColumn(
               "payment_type",
-              F.when(F.lower(F.col("payment_type")) == "unknown", F.lit(None))
+              F.when(F.lower(F.col("payment_type")) == "5", F.lit(None))
                .otherwise(F.col("payment_type"))
           )
     )

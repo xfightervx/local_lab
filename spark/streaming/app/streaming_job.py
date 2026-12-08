@@ -3,7 +3,7 @@ from dotenv import load_dotenv
 from pyspark.sql import SparkSession, DataFrame
 import pandas as pd
 from schema import schema
-from spark.streaming.app.transforms import parse_kafka, apply_transforms
+from transforms import parse_kafka, apply_transforms
 from sqlalchemy import create_engine
 
 
@@ -15,7 +15,7 @@ def get_config():
         "WAREHOUSE_TABLE": os.getenv("WAREHOUSE_TABLE", "stg_cleaned"),
         "POSTGRES_HOST": os.getenv("POSTGRES_HOST", "localhost"),
         "POSTGRES_PORT": os.getenv("POSTGRES_PORT", "5432"),
-        "POSTGRES_DB": os.getenv("POSTGRES_DB", "analytics"),
+        "POSTGRES_DB": os.getenv("ANALYTICS_DB", "analytics"),
         "POSTGRES_USER": os.getenv("POSTGRES_USER", "postgres"),
         "POSTGRES_PASSWORD": os.getenv("POSTGRES_PASSWORD", "postgres"),
         "BATCH_INTERVAL": os.getenv("BATCH_INTERVAL", "5 seconds"),
@@ -64,6 +64,7 @@ def main():
     spark = (
         SparkSession.builder
         .appName("rides_streaming")
+        .config("spark.cores.max" , "1")
         .getOrCreate()
     )
 

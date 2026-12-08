@@ -8,10 +8,10 @@ publishes messages into Kafka topic `rides_raw` with time compression.
 
 import os
 import time
-import uuid
+import hashlib
 import json
 import argparse
-from datetime import datetime
+from datetime import datetime, timezone
 from glob import glob
 from utils.dummies import DummyKafkaProducer
 import pandas as pd
@@ -22,12 +22,12 @@ from dotenv import load_dotenv
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Replay taxi data into Kafka.")
-    parser.add_argument("--env", default="kafka/producer/.env", help="Path to .env file")
+    parser.add_argument("--env", default=".env", help="Path to .env file")
     return parser.parse_args()
 
 
 def get_config():
-    load_dotenv(".env")
+    load_dotenv(parse_args().env, override=True)
     return {
         "BOOTSTRAP_SERVERS": os.getenv("BOOTSTRAP_SERVERS", "localhost:9092"),
         "TOPIC": os.getenv("KAFKA_TOPIC", "rides_raw"),
@@ -42,9 +42,18 @@ def get_config():
 
 
 
+def key_from_row(row):
+    """Generate a unique key per row based on the SHA1 hash and the content of the row."""
+    return hashlib.sha1(json.dumps(row.to_dict(), sort_keys=True, default=str).encode("utf-8")).hexdigest()
+
+
+def to_float(value, default=0.0):
+    """Cast to float, falling back to default for missing/NaN values."""
+    return default if pd.isna(value) else float(value)
+
 def make_payload(row, ts_field, key_field):
     """Convert a pandas row into a JSON-serializable dict following schema."""
-    ride_id = str(row.get(key_field) or uuid.uuid4())
+    ride_id = str(row.get(key_field) or key_from_row(row)) if key_field else key_from_row(row)
 
     event_time = row[ts_field]
     if pd.isna(event_time):
@@ -55,14 +64,17 @@ def make_payload(row, ts_field, key_field):
 
     payload = {
         "ride_id": ride_id,
+        "tip_amount": to_float(row.get("tip_amount")),
+        "congestion_surcharge": to_float(row.get("congestion_surcharge")),
+        "improvement_surcharge": to_float(row.get("improvement_surcharge")),
         "event_time": event_time.isoformat(),
-        "ingest_time": datetime.utcnow().isoformat(),
+        "ingest_time": datetime.now(timezone.utc).isoformat(),
         "dropoff_time": drop_off_time.isoformat(),
         "pickup_zone": str(row.get("PULocationID", "")),
         "dropoff_zone": str(row.get("DOLocationID", "")),
-        "distance_km": float(row.get("trip_distance", 0.0)) * 1.60934, 
-        "fare_usd": float(row.get("fare_amount", 0.0)),
-        "payment_type": str(row.get("payment_type", "unknown")),
+        "distance_km": to_float(row.get("trip_distance")) * 1.60934, 
+        "fare_usd": to_float(row.get("fare_amount")),
+        "payment_type": row.get("payment_type", 5),
     }
     return payload
 
@@ -126,6 +138,7 @@ def main():
             break
         elapsed = time.time() - start
         print(f"[OK] Sent {sent} messages in {elapsed:.2f}s (topic={cfg['TOPIC']})")
+
 
     if producer:
         producer.flush()

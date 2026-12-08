@@ -41,6 +41,7 @@ services:
     command: -c "/opt/spark/sbin/start-worker.sh spark://spark-master:7077"
     volumes:
       - spark-events:/opt/spark/events 
+      - ./spark:/opt/spark/work-dir
     environment:
       - SPARK_NO_DAEMONIZE=true
 
@@ -68,6 +69,7 @@ services:
       - "5432:5432"
     
     volumes:
+      - ./postgres/init:/docker-entrypoint-initdb.d/init
       - ./scripts/postgres_init.sh:/docker-entrypoint-initdb.d/postgres_init.sh
       - ./pg_data:/var/lib/postgresql/data
     environment:
